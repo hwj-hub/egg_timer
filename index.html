@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#9a4a06">
+<title>계란 삶는 시간 타이머 · 반숙 완숙 단면 그림으로 고르고 알람까지 (찬물·끓는 물·찜기)</title>
+<meta name="description" content="계란 삶는 시간을 반숙·완숙 단면 그림으로 고르면 크기와 찬물·끓는 물에 맞춰 몇 분인지 계산하고 바로 재 드려요. 지금 건지면 어떤 모습인지 노른자가 실시간으로 바뀌고, 한 냄비에 반숙과 완숙을 섞어 삶을 때는 건질 차례를 알려 줘요. 고구마·감자·옥수수 찌는 시간, 냉장고에 붙이는 A4 시간표까지. 설치·가입 없이 무료.">
+<meta property="og:title" content="계란 삶는 시간 타이머 — 반숙·완숙을 그림으로 고르기">
+<meta property="og:description" content="크기와 넣는 때에 맞춰 몇 분인지 알려 주고, 지금 건지면 어떤 모습인지 보여 줘요.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://hwj-hub.github.io/egg_timer/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="계란 삶는 시간 타이머 — 흐르는 반숙부터 단단한 완숙까지 다섯 가지 단면과 남은 시간">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c2410c'/%3E%3Cpath d='M50 12C68 12 82 40 82 60C82 78 68 90 50 90C32 90 18 78 18 60C18 40 32 12 50 12Z' fill='%23fff'/%3E%3Ccircle cx='50' cy='62' r='17' fill='%23ffa41b'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#fbf5e9; --card:#fff; --card2:#fdf9f0; --fg:#2b2016; --muted:#6b5a48; --line:#eaddc6;
+  --accent:#9a4a06; --accent2:#c2410c; --afg:#fff;
+  --ok:#0f766e; --okbg:#e6f3f1; --warn:#b45309; --warnbg:#fef4e6; --danger:#c81e1e; --dangerbg:#fdecec;
+  --shadow:0 1px 2px rgba(18,28,52,.05),0 8px 24px -14px rgba(18,28,52,.32);
+  --r:16px; --hot:#c92a2a;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#17120c; --card:#221b13; --card2:#1c160f; --fg:#f7efe2; --muted:#c4b49e; --line:#3d3225;
+  --accent:#ffc65c; --accent2:#ff9f5a; --afg:#2e1700;
+  --ok:#34d399; --okbg:#0f2a22; --warn:#fbbf24; --warnbg:#2a2110; --danger:#f87171; --dangerbg:#2c1414;
+  --hot:#ff8f8f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.8);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+/* ══ 광고 슬롯 ══ 자리만 비워 두고 화면 폭에 맞는 크기를 AD 가 채운다.
+   크기를 미리 잡아 두어 광고가 늦게 떠도 화면이 밀리지 않는다(애드핏: 광고 공간은 고정되어야 함) */
+.ad-slot{display:flex;align-items:center;justify-content:center;margin:10px auto;max-width:100%}
+.ad-top{width:320px;height:50px;max-width:100%}
+.ad-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);
+  border-radius:8px;background:var(--card2);color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:600}
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 파일을 내려받지 못한다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+/* 닫기는 휴대폰에서 누르기 쉽게 36px(터치 대상 최소) */
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 앱 안에서 열었을 때 막는 창 ── 토스트(z-index 99)보다는 아래에 둔다 */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,14,20,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+.dwarn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:12.5px;font-weight:700;line-height:1.6}
+/* 문장 속 단추라 줄 높이는 그대로 두고(음수 여백) 누르는 면만 넓힌다 */
+.dwarn button{font:inherit;font-size:12.5px;font-weight:800;color:var(--accent);background:none;border:0;padding:9px 2px;margin:-9px 0;
+  text-decoration:underline;cursor:pointer}
+.ad-lab{display:block;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);opacity:.7;margin:12px 0 -4px}
+body.no-ad .ad-slot,.ad-none{display:none !important}
+/* PC 옆 칸 맨 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){#ad-side{display:none}}
+@media (min-width:980px){#ad-side{margin:14px auto 0}}
+
+/* ── 하단 오버형 ── 콘텐츠를 가리지 않도록 본문 아래 여백을 같이 늘린다(애드핏: 콘텐츠를 덮는 배치 금지).
+   표를 보거나 문제를 푸는 중에는 띄우지 않는다 — 핵심 행동 중 광고 노출 금지 조항 */
+#anchor{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));transform:translateY(120%);
+  /* 내려가 있어도 「광고」 라벨(top:-11px)과 닫기(top:-38px)는 바 위쪽에 붙어 있어 화면에 걸쳐 보인다 → 통째로 감춘다.
+     미끄러져 내려간 뒤(.22s) 감추고, 올라올 때는 바로 보이게 한다.
+     ins 는 바가 올라온 뒤에 preload 로 만들므로 애드핏 보임 검사와는 무관하다 */
+  visibility:hidden;pointer-events:none;transition:transform .22s,visibility 0s linear .22s}
+#anchor.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s,visibility 0s}
+#anchor .ad-slot{margin:0}
+#anchor .amk{position:absolute;left:10px;top:-11px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:15px}
+/* 닫기는 광고 영역 밖에 둔다 — 광고 안에 닫기 버튼을 넣는 것은 금지(오클릭 방지) */
+#anchor .axl{position:absolute;right:6px;top:-38px;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;box-shadow:var(--shadow)}
+#anchor .axl::before{content:'';position:absolute;inset:-6px}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+@media (min-width:980px){#anchor{display:none}}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다(애드핏: 콘텐츠를 덮거나 가리는 영역에 광고 배치 금지) */
+#doneCard{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+#doneCard .ad-lab{margin-top:16px}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+
+/* ══════════ 머리 ══════════ */
+header{text-align:center;padding:16px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{margin:6px 0 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.tag b{color:var(--fg)}
+
+/* ══════════ 틀 ══════════ */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:6px}
+@media (min-width:980px){.grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 16px;margin:0 0 14px}
+@media (min-width:600px){.card{padding:22px 22px}}
+.card h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.card h3{font-size:15px;font-weight:800;margin:18px 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ══════════ 단추 ══════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14.5px;font-weight:800;
+  min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.btn.pri{color:var(--afg)}}
+.btn.big1{width:100%;min-height:54px;font-size:16.5px}
+.btn:focus-visible,.opt:focus-visible,.mini:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.mini{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;min-height:36px;cursor:pointer}
+/* ══════════ 안내 글 ══════════ */
+#info .card p,#info .card li{font-size:14.5px;line-height:1.8}
+#info .card p{margin:0 0 10px}
+#info ul,#info ol{padding-left:20px;margin:0 0 10px}
+.tbl{overflow-x:auto;margin:0 0 12px}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.tbl th{background:var(--card2);font-weight:800;white-space:nowrap}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:800;padding:10px 0;min-height:44px;line-height:1.5}
+.faq details p{margin:0 0 10px;font-size:14px;line-height:1.8;color:var(--muted);font-weight:600}
+.rel{display:flex;flex-wrap:wrap;gap:8px}
+.rel a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);color:var(--fg);font-size:13.5px;font-weight:700;text-decoration:none}
+.rel a:hover{border-color:var(--accent)}
+footer{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:6px 0 18px;line-height:1.7}
+
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;max-width:min(92vw,460px);
+  padding:11px 16px;border-radius:12px;background:#1f1b17;color:#fff;font-size:13.5px;font-weight:700;line-height:1.5;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media print{.ad-slot,#anchor,.iabar,header .tag,.actions,.side,#info,footer{display:none !important}}
+
+
+/* ══════════ 고르는 단추(공통) ══════════ */
+.fld{margin:0 0 16px;min-width:0}
+.fl{display:block;font-size:13.5px;font-weight:800;margin:0 0 7px}
+.fl em{font-style:normal;font-weight:600;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700;min-height:42px;padding:7px 13px;
+  border-radius:999px;border:1.5px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer;line-height:1.25}
+.chip i{font-style:normal;font-size:17px;line-height:1;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.chip:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--card))}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions .btn{flex:1 1 140px}
+@media (min-width:980px){#ad-side{margin-bottom:14px}}
+
+/* ══════════ 고르기 ══════════ */
+.logo .ico svg{width:22px;height:28px}
+.chip:focus-visible,.pk:focus-visible,.stp button:focus-visible,#tb button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.pk{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:9px 2px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--fg);text-align:center;line-height:1.25}
+button.pk{cursor:pointer}
+button.pk:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.pk .egg{width:78%;max-width:92px;height:auto}
+.pk b{font-size:12px;font-weight:800;letter-spacing:-.05em;margin-top:4px}
+.pk span{font-size:15px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.pk.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--card))}
+@media (min-width:600px){.picks{gap:10px}.pk{padding:14px 6px 12px}.pk b{font-size:14px;letter-spacing:-.02em}.pk span{font-size:19px}}
+.stp{display:flex;align-items:center;justify-content:center;gap:0;margin-top:5px;width:100%}
+.stp button{font:inherit;font-size:18px;font-weight:800;line-height:1;flex:1 1 0;max-width:36px;min-width:0;height:38px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.stp button:disabled{opacity:.35}
+.stp i{font-style:normal;font-size:15px;font-weight:900;width:20px;flex:0 0 20px}
+.desc{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--muted);text-align:center;min-height:22px}
+.desc b{color:var(--fg)}
+.opt2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px}
+@media (min-width:760px){.opt2{grid-template-columns:1fr 1fr}}
+.opt2 .fld{margin-bottom:12px}
+#cS .chip{flex:1 1 0;flex-direction:column;gap:0;padding:5px 2px;min-width:0;border-radius:12px;font-size:14px;font-weight:800}
+#cS small{font-size:11px;font-weight:600;color:var(--muted)}
+#cS,#cM,#cT{flex-wrap:nowrap;gap:6px}
+#cM .chip,#cT .chip{flex:1 1 auto;padding:7px 8px;letter-spacing:-.03em}
+.face{border-radius:18px;background:color-mix(in srgb,var(--accent) 8%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));padding:14px 14px 16px;text-align:center}
+.face .big{font-size:58px;font-weight:900;line-height:1.05;letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums}
+.face .cond{margin:2px 0 4px;font-size:13px;font-weight:700;color:var(--muted)}
+.face .how{margin:0 0 10px;font-size:14px;font-weight:600}
+.adjn{margin:10px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
+.adjn button{font:inherit;color:var(--accent);background:none;border:0;padding:9px 6px;text-decoration:underline;cursor:pointer;font-weight:800}
+.plan{list-style:none;margin:0 0 12px;padding:0;text-align:left;max-width:330px;margin-inline:auto}
+.plan li{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:700;padding:7px 4px;border-bottom:1px dashed var(--line)}
+.plan li:last-child{border:0}
+.plan i{font-style:normal;flex:0 0 52px;text-align:right;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.plan .ok{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.plan .now{color:var(--hot)}.plan .now i{color:var(--hot)}
+
+/* ══════════ 재는 중 ══════════ */
+.run{text-align:center}
+.pot{position:relative;width:190px;height:226px;margin:0 auto 4px;display:grid;place-items:center}
+.pot .egg{width:158px;height:auto;position:relative;filter:drop-shadow(0 8px 14px rgba(80,40,0,.22))}
+.bowl{font-size:104px;line-height:1;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.bub i{position:absolute;bottom:6px;left:14px;width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 45%,transparent);opacity:0;animation:up 2.4s linear infinite}
+.bub i:nth-child(2){left:36px;width:9px;height:9px;animation-delay:.7s}.bub i:nth-child(3){left:168px;animation-delay:1.1s}.bub i:nth-child(4){left:150px;width:9px;height:9px;animation-delay:.3s}.bub i:nth-child(5){left:180px;width:8px;height:8px;animation-delay:1.7s}
+@keyframes up{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:.9}100%{transform:translateY(-200px) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bub i{animation:none;opacity:.5}}
+.rnow{margin:0;font-size:16px;font-weight:800}
+.clk{font-size:76px;font-weight:900;line-height:1.05;letter-spacing:-.035em;color:var(--accent);font-variant-numeric:tabular-nums}
+.rsub{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--muted)}
+.rbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
+.rbtn .btn{flex:1 1 90px;max-width:180px}.rbtn .big1{max-width:none;flex:1 1 100%}
+.alarm{border-radius:16px;background:var(--dangerbg);border:2px solid var(--hot);padding:14px 12px;margin:0 0 12px;animation:pul 1s ease-in-out infinite alternate}
+@keyframes pul{to{box-shadow:0 0 0 7px color-mix(in srgb,var(--hot) 18%,transparent)}}
+.alarm p{margin:0 0 10px;font-size:20px;font-weight:900;color:var(--hot);letter-spacing:-.02em}
+.alarm div{display:flex;gap:8px;justify-content:center}.alarm .btn{flex:1 1 0;max-width:220px;min-height:54px;font-size:16px}
+.fb{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.fb p{margin:0 0 8px;font-size:14px;font-weight:800}
+.fb div{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.wk{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.sndr{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+
+/* ══════════ 시간표 ══════════ */
+#tb{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+#tb th{font-size:12px;font-weight:800;line-height:1.25;letter-spacing:-.05em;padding:2px 0;color:var(--muted)}
+#tb tbody th{color:var(--fg);font-size:14px;letter-spacing:0}
+#tb th small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+#tb td{padding:0}
+#tb button{font:inherit;width:100%;min-height:44px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
+#tb button:hover{border-color:var(--accent)}
+#tb .on{background:var(--accent);border-color:var(--accent);color:var(--afg)}
+.tbs{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--muted)}.tbs b{color:var(--fg)}
+.shw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px;align-items:center}
+@media (min-width:560px){.shw{grid-template-columns:210px minmax(0,1fr)}}
+#pCv{display:block;width:100%;max-width:210px;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:0 auto}
+.shw h3{margin:0 0 6px}.shw p{margin:0 0 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+
+/* ══════════ 다른 재료 ══════════ */
+.ot{list-style:none;margin:0;padding:0}
+.ot li{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ot li:last-child{border:0}
+.oi{font-size:23px;line-height:1;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.ot b{display:block;font-size:14.5px;font-weight:800;line-height:1.3}.ot small{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.35}
+.ot em{font-style:normal;font-size:13px;font-weight:800;color:var(--accent);text-align:right;max-width:74px;line-height:1.25}
+.ot .mini{min-height:40px;color:var(--fg)}
+.disc{margin:12px 0 0;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.65}
+#guide .tbl table{min-width:0}
+header{padding-bottom:12px}
+#cO .chip{flex:1 1 auto}
+/* 휴대폰에서 「섞어서」 — 다섯 칸으로는 +/− 가 손가락보다 좁아 줄 목록으로 바꾼다 */
+@media (max-width:599px){
+  .picks.mix{grid-template-columns:minmax(0,1fr);gap:6px}
+  .picks.mix .pk{display:grid;grid-template-columns:36px minmax(0,1fr) 54px 132px;align-items:center;gap:8px;padding:6px 8px 6px 10px;text-align:left}
+  .picks.mix .egg{width:32px}
+  .picks.mix .pk b{font-size:14px;margin:0;letter-spacing:-.03em}.picks.mix .pk b br{display:none}
+  .picks.mix .pk span{text-align:right}
+  .picks.mix .stp{margin:0}.picks.mix .stp button{flex:0 0 46px;max-width:none;height:42px}.picks.mix .stp i{flex:0 0 36px;text-align:center;font-size:17px}
+}
+.dsteps li{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- 인앱 브라우저 안내 띠 -->
+<div class="iabar" id="iabar" role="note">
+  <div class="ia-t"><span id="iaMsg">앱 안에서는 시간표 저장이 안 될 수 있어요.</span><small id="iaSub">타이머는 그대로 돼요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">다른 브라우저로 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+<!-- 광고 자리 ① 맨 위 · 320×50 (모바일·PC 같은 크기) -->
+<div class="ad-slot ad-top" id="ad-top"></div>
+
+<header>
+  <h1 class="logo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 120 151"><path d="M60 5C90 5 113 50 113 88C113 123 90 146 60 146C30 146 7 123 7 88C7 50 30 5 60 5Z" fill="#fff"/><circle cx="60" cy="91" r="32" fill="#ffa41b"/></svg></span>계란 삶는 시간 타이머</h1>
+  <p class="tag">원하는 <b>노른자</b>를 고르면 몇 분인지 알려 주고 바로 재요</p>
+</header>
+
+<div class="grid">
+<main id="main">
+  <!-- ══════════ 고르기 + 타이머 ══════════ -->
+  <section class="card" id="eggCard">
+    <div id="setup">
+      <h2><span>어떻게 익힐까요?</span><span class="chips" id="cMode"></span></h2>
+      <div class="picks" id="picks"></div>
+      <p class="desc" id="desc"></p>
+      <div class="opt2">
+        <div class="fld"><span class="fl">크기 <em>(포장에 적힌 글자)</em></span><div class="chips" id="cS"></div></div>
+        <div class="fld"><span class="fl">어디에 익히나요?</span><div class="chips" id="cM"></div></div>
+        <div class="fld" id="fT"><span class="fl">계란은 어디에 있었나요?</span><div class="chips" id="cT"></div></div>
+        <div class="fld" id="fO"><span class="fl">건지는 방법</span><div class="chips" id="cO"></div></div>
+        <div class="fld"><div class="chips" id="cN"></div></div>
+      </div>
+      <div class="face">
+        <div class="big" id="big"></div>
+        <p class="cond" id="cond"></p>
+        <ol class="plan" id="plan"></ol>
+        <p class="how" id="how"></p>
+        <button class="btn pri big1" id="go" type="button"></button>
+        <p class="adjn hide" id="adjN"><span id="adjT"></span><button type="button" id="adjX">지우기</button></p>
+      </div>
+    </div>
+    <div id="run" class="run hide">
+      <div class="pot" id="rTop"></div>
+      <p class="rnow" id="rNow"></p>
+      <div class="clk" id="clk" role="timer"></div>
+      <p class="rsub" id="rSub"></p>
+      <div class="alarm hide" id="alarm" role="alert"><p id="alT"></p><div id="alB"></div></div>
+      <ol class="plan" id="rEv"></ol>
+      <div class="rbtn" id="rBtn"></div>
+      <div class="fb hide" id="rFb"><p>잘라 보니 어땠나요? 내 냄비에 맞춰 둘게요.</p><div id="fbs"><button class="chip" type="button" data-f="30">덜 익었어요</button><button class="chip" type="button" data-f="0">딱 좋아요</button><button class="chip" type="button" data-f="-30">너무 익었어요</button></div></div>
+      <p class="wk" id="wk"></p>
+    </div>
+    <div class="sndr"><button class="mini" id="sndT" type="button"></button><button class="mini" id="sndP" type="button">알람 들어 보기</button></div>
+  </section>
+
+  <!-- 광고 자리 ③ 완료 카드 · 300×250 — 계란을 다 건지거나 시간표를 저장한 뒤에만 본문에 펼친다(화면을 덮지 않는다) -->
+  <section class="card hide" id="doneCard" aria-live="polite">
+    <h2><span id="doneTt"></span><button class="mini" id="doneX" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <div class="dwarn hide" id="doneInapp">앱 안에서는 저장이 안 될 수 있어요. <button type="button" id="doneGo">다른 브라우저로 열기</button></div>
+    <div id="doneAd"><span class="ad-lab">광고</span><div class="ad-slot" id="ad-done"></div></div>
+  </section>
+
+  <!-- ══════════ 시간표 ══════════ -->
+  <section class="card" id="tblCard">
+    <h2>크기별 계란 삶는 시간표</h2>
+    <p class="tbs"><b id="tbT"></b> · <span id="tbF"></span></p>
+    <table id="tb"></table>
+    <div class="shw">
+      <canvas id="pCv" width="900" height="1273" role="img" aria-label="인쇄할 계란 시간표 미리보기"></canvas>
+      <div><h3>냉장고에 붙이는 A4 한 장</h3><p>다섯 가지 단면과 네 가지 방법의 시간이 한 장에 들어 있어요. 지금 고른 크기에는 주황 테두리가 생겨요.</p>
+      <div class="actions"><button class="btn pri" id="btnPdf" type="button">⬇️ PDF 저장</button><button class="btn" id="btnPng" type="button">⬇️ 그림 저장</button></div></div>
+    </div>
+  </section>
+</main>
+
+<aside class="side">
+  <!-- 광고 자리 ② PC 옆 칸 맨 위 · 320×50 (휴대폰에서는 숨김) -->
+  <div class="ad-slot" id="ad-side"></div>
+  <!-- ══════════ 다른 재료 ══════════ -->
+  <section class="card" id="otCard">
+    <h2>고구마·감자·옥수수도 재기</h2>
+    <ul class="ot" id="ot"></ul>
+    <p class="disc">끓는 물은 끓기 시작한 뒤, 찜기는 김이 오른 뒤부터예요. 짧은 쪽 시간에 한 번 알려 드리니 찔러 보고 더 익힐지 정하세요.</p>
+  </section>
+</aside>
+</div>
+
+<div id="info">
+<section class="card" id="guide">
+  <h2>왜 시간이 사람마다 다를까요?</h2>
+  <p>같은 6분이라도 <b>언제부터 쟀는지</b>에 따라 결과가 달라져요. 이 타이머는 끓는 물에 넣은 순간, 찬물부터라면 끓기 시작한 순간을 0으로 봐요.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>달라지는 것</th><th>시간</th></tr></thead>
+    <tbody>
+      <tr><td><b>크기</b></td><td>M과 2XL은 같은 반숙이라도 2분 가까이 벌어져요.</td></tr>
+      <tr><td><b>온도</b></td><td>미리 꺼내 둔 계란은 냉장고에서 막 꺼낸 것보다 1~2분 빨라요.</td></tr>
+      <tr><td><b>개수</b></td><td>작은 냄비에 여러 개를 넣으면 물이 식어서 1분쯤 더 걸려요.</td></tr>
+      <tr><td><b>찜기</b></td><td>김으로 익히면 끓는 물보다 조금 더 걸려요.</td></tr>
+    </tbody>
+  </table></div>
+  <p>그래도 불과 냄비는 집마다 달라요. 처음 한 개를 잘라 보고 「덜 익었어요」나 「너무 익었어요」를 누르면 다음부터 30초씩 맞춰서 재요.</p>
+</section>
+
+<section class="card">
+  <h2>계란 크기 이름이 바뀌었어요</h2>
+  <p>2026년 5월부터 왕·특·대·중·소 대신 옷처럼 <b>2XL·XL·L·M·S</b>로 적어요. 무게 기준은 그대로예요.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>새 이름</th><th>옛 이름</th><th>한 개 무게</th></tr></thead>
+    <tbody>
+      <tr><td><b>2XL</b></td><td>왕란</td><td>68g 이상</td></tr>
+      <tr><td><b>XL</b></td><td>특란</td><td>60~68g</td></tr>
+      <tr><td><b>L</b></td><td>대란</td><td>52~60g</td></tr>
+      <tr><td><b>M</b></td><td>중란</td><td>44~52g</td></tr>
+      <tr><td><b>S</b></td><td>소란</td><td>44g 미만</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>안 터지고 잘 까지게 삶는 법</h2>
+  <ul>
+    <li><b>넣을 때</b> — 국자에 올려 바닥까지 살살 내려요. 떨어뜨리면 금이 가요.</li>
+    <li><b>불</b> — 넣고 나면 중불로 낮춰 잔잔하게 끓여요. 세게 끓이면 서로 부딪쳐요.</li>
+    <li><b>건진 뒤</b> — 바로 찬물에 옮겨요. 그대로 두면 속은 계속 익어서 반숙이 완숙이 돼요.</li>
+    <li><b>고를 때</b> — 갓 나온 계란보다 냉장고에 며칠 둔 계란이 껍질이 더 잘 떨어져요.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>자주 묻는 질문</h2>
+  <details><summary>끓는 물에 넣기와 찬물부터, 어느 쪽이 좋아요?</summary>
+    <p>반숙은 끓는 물에 넣는 쪽이 맞히기 쉬워요. 찬물부터 삶으면 물이 끓을 때까지 걸리는 시간이 집마다 달라서 결과도 들쭉날쭉해요. 완숙은 어느 쪽이든 괜찮아요.</p></details>
+  <details><summary>화면이 꺼져도 알람이 울리나요?</summary>
+    <p>휴대폰 화면이 꺼지면 소리가 안 날 수 있어요. 재는 동안 화면이 꺼지지 않게 해 두지만, 전원 단추로 끄면 막을 수 없어요. 다시 켜면 남은 시간은 정확하게 이어져요.</p></details>
+  <details><summary>잠깐 멈추는 단추는 왜 없어요?</summary>
+    <p>타이머를 멈춰도 계란은 냄비 안에서 계속 익으니까요. 대신 30초씩 늘리거나 줄일 수 있어요.</p></details>
+  <details><summary>노른자 둘레가 푸르스름해요. 상한 건가요?</summary>
+    <p>아니에요. 너무 오래 익히거나 천천히 식으면 생기는 색이에요. 먹어도 되고, 다음에는 시간을 줄이고 바로 찬물에 담그면 줄어들어요.</p></details>
+  <details><summary>삶은 계란은 며칠까지 먹어도 되나요?</summary>
+    <p>삶고 두 시간 안에 냉장고에 넣고, 완숙은 일주일 안에 드세요. 껍질째 두는 편이 덜 말라요. 반숙은 오래 두지 말고 그날 드시는 게 좋아요.</p></details>
+  <details><summary>반숙을 누구나 먹어도 되나요?</summary>
+    <p>어린아이, 임신부, 어르신, 몸이 약해진 분은 흰자와 노른자가 모두 단단해질 때까지 익혀 드세요. 식품의약품안전처는 가운데가 75℃에서 1분 넘게 익도록 안내해요.</p></details>
+  <details><summary>메추리알도 이 시간으로 되나요?</summary>
+    <p>훨씬 작아서 5분이면 다 익어요. 「고구마·감자·옥수수도 재기」 칸에 메추리알이 따로 있어요.</p></details>
+</section>
+
+<section class="card">
+  <h2>같이 보면 좋은 도구</h2>
+  <div class="rel"><a href="https://hwj-hub.github.io/menu_picker/" target="_blank" rel="noopener">메뉴 추천기</a><a href="https://hwj-hub.github.io/baby_food_plan/" target="_blank" rel="noopener">이유식 식단표</a><a href="https://hwj-hub.github.io/baby_feeding/" target="_blank" rel="noopener">분유량 계산기</a><a href="https://hwj-hub.github.io/household_budget/" target="_blank" rel="noopener">가계부 만들기</a><a href="https://hwj-hub.github.io/white_noise/" target="_blank" rel="noopener">백색소음 만들기</a><a href="https://hwj-hub.github.io/travel_checklist/" target="_blank" rel="noopener">여행 준비물 체크리스트</a></div>
+</section>
+</div>
+
+<footer>계란 삶는 시간 타이머 · 무료 · 회원가입 없음 · 고른 내용은 이 브라우저에만 남습니다<br>시간은 어림이에요. 불 세기와 냄비에 따라 달라지니 처음에는 하나를 잘라 확인하세요.</footer>
+</div>
+
+<!-- 앱 안(네이버·카카오톡 등) 안내 창 -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic">📱</div>
+    <h2 id="iaTitle">앱 안에서는 저장이 안 될 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">그냥 볼게요</button></p>
+  </div>
+</div>
+<!-- 광고 자리 ④ 하단 오버형 · 320×50 — 아래쪽 안내 글을 읽는 구간에서만 올라온다 -->
+<div id="anchor"><span class="amk">광고</span><div class="ad-slot" id="ad-anchor"></div>
+  <button class="axl" id="anchorX" type="button" aria-label="광고 닫기">✕</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   계란 삶는 시간 타이머 — 라이브러리 없이 순수 JS, 서버 없음
+   익힘·크기·넣는 때로 시간 계산 · 끝나는 시각 기준 타이머 · 한 냄비에 여러 익힘 · 시간표 A4
+   설정과 재고 있는 타이머는 이 브라우저(localStorage)에만 남는다
+   ════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+let toastT = 0;
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ── 받침 따라 조사 ── 이름 뒤에는 되도록 「님」을 붙여 조사를 피하지만, 그래도 필요한 곳에서 쓴다 */
+function hasBatchim(s) {
+  const c = String(s).trim().slice(-1); const code = c.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) return (code - 0xAC00) % 28 !== 0;
+  if (/[0-9]/.test(c)) return '0136789'.indexOf(c) >= 0;
+  if (/[a-z]/i.test(c)) return /[lmnr]/i.test(c);
+  return false;
+}
+const josa = (s, a, b) => s + (hasBatchim(s) ? a : b);
+
+function copyText(text, okMsg) {
+  const done = () => toast(okMsg || '복사했어요.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(text, done);
+}
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('toBlob')), type || 'image/png', q));
+function download(blob, name) {
+  if (IA.on) { downloadInApp(blob, name); return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('egg_timer.' + k) || 'null'); localStorage.setItem('egg_timer.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+const baseUrl = () => location.href.split('#')[0].split('?')[0];
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+/* ════════════════════════════════════════════════════════════
+   시간 — 기준은 L(대란 56g) · 냉장고에서 바로 · 끓는 물에 넣은 순간부터
+     흐르는 6분 · 촉촉 7분 · 쫀득 8분 · 부드러운 완숙 10분 · 단단한 완숙 12분
+   크기 : 익는 시간은 무게의 2/3 제곱에 비례한다(윌리엄스 식) → (무게/56)^(2/3)
+   미리 꺼내 둔 계란 ×0.82 · 찬물부터(끓기 시작한 뒤부터 잼) ×0.85 · 찜기(김이 오른 뒤부터) ×1.1
+   모두 어림이라 「내 냄비 맞춤」(adj)으로 30초씩 옮길 수 있게 한다
+   ════════════════════════════════════════════════════════════ */
+const DN = [
+  { n: '흐르는 반숙', b: 360, s: '흰자는 굳고 노른자는 주르르', u: '덮밥·라면 위, 빵 찍어 먹기' },
+  { n: '촉촉 반숙', b: 420, s: '노른자가 꿀처럼 천천히 흘러요', u: '계란장, 비빔국수' },
+  { n: '쫀득 반숙', b: 480, s: '가장자리는 굳고 가운데만 쫀득', u: '샐러드, 간식' },
+  { n: '부드러운 완숙', b: 600, s: '거의 다 굳고 한가운데만 진한 색', u: '도시락, 토스트' },
+  { n: '단단한 완숙', b: 720, s: '속까지 보슬보슬하게 익어요', u: '장조림, 으깬 계란 샌드위치' }
+];
+const SZ = [
+  { k: 'S', o: '소란', w: '44g 미만', m: 40 }, { k: 'M', o: '중란', w: '44~52g', m: 48 }, { k: 'L', o: '대란', w: '52~60g', m: 56 },
+  { k: 'XL', o: '특란', w: '60~68g', m: 64 }, { k: '2XL', o: '왕란', w: '68g 이상', m: 72 }
+];
+const MT = [['boil', '끓는 물에 넣기'], ['cold', '찬물부터'], ['steam', '찜기']];
+const TP = [['fridge', '냉장고에서 바로'], ['room', '미리 꺼내 둠']];
+const FROM = { boil: '끓는 물에 넣은 순간부터', cold: '물이 보글보글 끓기 시작한 때부터', steam: '김이 오른 찜기에 넣은 순간부터' };
+/* 고른 것 */
+const OP = Object.assign({ mode: 'one', d: 1, m: 'boil', t: 'fridge', s: 'XL', many: false, adj: 0, snd: true, mix: [0, 2, 0, 0, 2], ord: 'out' }, store('op') || {});
+const saveOp = () => store('op', OP);
+const sizeOf = k => SZ.find(z => z.k === k) || SZ[3];
+function factor(o) { return Math.pow(sizeOf(o.s).m / 56, 2 / 3) * (o.m === 'cold' ? .85 : (o.t === 'room' ? .82 : 1) * (o.m === 'steam' ? 1.1 : 1)); }
+/* 익힘 i 를 만드는 시간(초) — 15초 단위 */
+function secs(i, o) {
+  o = o || OP;
+  return Math.max(120, Math.round((DN[i].b * factor(o) + (o.many && o.m === 'boil' ? 60 : 0)) / 15) * 15 + (o.adj || 0));
+}
+const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600); return (h ? h + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); };
+const kor = s => (s >= 60 ? Math.floor(s / 60) + '분' : '') + (s % 60 ? (s >= 60 ? ' ' : '') + s % 60 + '초' : s ? '' : '0초');
+/* 지금까지 삶은 시간(초) → 기준 냄비로 치면 몇 분인지. 단면 그림이 이 값을 쓴다 */
+function doneness(sec, o) {
+  const P = [[0, 0]].concat(DN.map((d, i) => [secs(i, o), d.b / 60]));
+  for (let i = 1; i < P.length; i++) if (sec <= P[i][0]) { const a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (sec - a[0]) / (b[0] - a[0]); }
+  const z = P[P.length - 1]; return z[1] * sec / z[0];
+}
+
+/* ════════ 단면 그림 ════════ p = 기준 냄비 분. 화면(SVG)과 인쇄(캔버스)가 같은 값을 쓴다 */
+const EGG = 'M60 5C90 5 113 50 113 88C113 123 90 146 60 146C30 146 7 123 7 88C7 50 30 5 60 5Z';
+const lerpT = (T, p) => { for (let i = 1; i < T.length; i++) if (p <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * clamp((p - T[i - 1][0]) / (T[i][0] - T[i - 1][0]), 0, 1); return T[T.length - 1][1]; };
+const mixC = (a, b, t) => 'rgb(' + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t)).join(',') + ')';
+function look(p) {
+  return {
+    raw: lerpT([[0, 1], [2, .92], [5.6, 0]], p),                                      /* 아직 안 굳은 흰자(안쪽부터 남는다) */
+    liq: lerpT([[4.6, 1], [6, .88], [7, .68], [8, .47], [10, .2], [12, 0]], p),       /* 흐르는 노른자 반지름 */
+    set: mixC([255, 190, 52], [255, 226, 130], clamp((p - 6) / 6, 0, 1)),             /* 굳은 노른자 색 */
+    core: mixC([255, 132, 0], [250, 160, 24], clamp((p - 6) / 5, 0, 1)),              /* 흐르는 노른자 색 */
+    grey: clamp((p - 13) / 3, 0, 1)                                                    /* 너무 익으면 생기는 푸르스름한 테 */
+  };
+}
+let cutN = 0;
+function eggCut(p, cls) {
+  const k = look(p), id = 'yk' + (++cutN), q = Math.round(k.liq * 100);
+  return '<svg class="egg ' + (cls || '') + '" viewBox="0 0 120 151" aria-hidden="true"><defs><radialGradient id="' + id + '"><stop offset="0" stop-color="' + k.core + '"/><stop offset="' + (q * .82) + '%" stop-color="' + k.core + '"/><stop offset="' + Math.max(q, 1) + '%" stop-color="' + k.set + '"/><stop offset="100%" stop-color="' + k.set + '"/></radialGradient></defs>' +
+    '<path d="' + EGG + '" fill="#fffdf8" stroke="#d9a978" stroke-width="4"/>' +
+    (k.raw > .01 ? '<path d="' + EGG + '" fill="#f3e3ae" opacity="' + (.35 + .5 * k.raw).toFixed(2) + '" transform="translate(60 84) scale(' + (.5 + .46 * k.raw).toFixed(3) + ') translate(-60 -84)"/>' : '') +
+    '<path d="' + EGG + '" fill="none" stroke="#efe6d6" stroke-width="3" transform="translate(60 80) scale(.93) translate(-60 -80)"/>' +
+    '<circle cx="60" cy="91" r="34" fill="url(#' + id + ')" stroke="' + (k.grey > 0 ? 'rgba(134,150,104,' + k.grey.toFixed(2) + ')' : '#f2b235') + '" stroke-width="' + (k.grey > 0 ? 3 + 2 * k.grey : 1.2).toFixed(1) + '"/>' +
+    (k.liq > .3 ? '<ellipse cx="49" cy="79" rx="' + (9 * k.liq).toFixed(1) + '" ry="' + (5 * k.liq).toFixed(1) + '" fill="#fff" opacity="' + (.75 * k.liq).toFixed(2) + '" transform="rotate(-32 49 79)"/>' : '') + '</svg>';
+}
+function eggDraw(c, x, y, h, p) {
+  const k = look(p), z = h / 151, P = new Path2D(EGG); c.save(); c.translate(x, y); c.scale(z, z);
+  c.fillStyle = '#fffdf8'; c.fill(P); c.strokeStyle = '#d9a978'; c.lineWidth = 4; c.stroke(P);
+  const g = c.createRadialGradient(60, 91, 0, 60, 91, 34); g.addColorStop(0, k.core); g.addColorStop(k.liq * .82, k.core); g.addColorStop(Math.max(k.liq, .01), k.set); g.addColorStop(1, k.set);
+  c.beginPath(); c.arc(60, 91, 34, 0, 7); c.fillStyle = g; c.fill(); c.strokeStyle = '#f2b235'; c.lineWidth = 1.2; c.stroke();
+  if (k.liq > .3) { c.translate(49, 79); c.rotate(-.56); c.beginPath(); c.ellipse(0, 0, 9 * k.liq, 5 * k.liq, 0, 0, 7); c.fillStyle = 'rgba(255,255,255,' + (.75 * k.liq) + ')'; c.fill(); }
+  c.restore();
+}
+
+/* ════════════════════════════════════════════════════════════
+   고르기 — 익힘 다섯 칸(단면 그림) · 한 가지로/섞어서 · 넣는 때 · 온도 · 크기
+   ════════════════════════════════════════════════════════════ */
+const chipsOf = L => L.map(x => '<button class="chip" type="button" data-v="' + x[0] + '">' + x[1] + '</button>').join('');
+function setChips(id, v) { const a = [].concat(v).map(String); $(id).querySelectorAll('.chip').forEach(b => { const on = a.includes(b.dataset.v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function onChip(id, f) { $(id).addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) f(b.dataset.v); }); }
+const mixTotal = () => OP.mix.reduce((a, b) => a + b, 0);
+
+/* 할 일 목록 — at 초에 넣거나 건진다. 섞어서일 때 「차례로 건지기」는 한꺼번에 넣고, 「한꺼번에 건지기」는 오래 익힐 것부터 넣는다 */
+function planEgg() {
+  if (OP.mode === 'one') return [{ at: secs(OP.d), act: 'out', d: OP.d, n: 0 }];
+  const L = OP.mix.map((n, d) => ({ n, d, s: secs(d) })).filter(x => x.n);
+  if (!L.length) return [];
+  if (OP.ord === 'out' || OP.m === 'cold') return L.sort((a, b) => a.s - b.s).map(x => ({ at: x.s, act: 'out', d: x.d, n: x.n }));
+  const M = Math.max(...L.map(x => x.s));
+  return L.sort((a, b) => b.s - a.s).map(x => ({ at: M - x.s, act: 'in', d: x.d, n: x.n })).filter(e => e.at > 0).concat([{ at: M, act: 'out', d: -1, n: mixTotal() }]);
+}
+const firstIn = () => { const L = OP.mix.map((n, d) => ({ n, d })).filter(x => x.n); return L[L.length - 1]; };
+
+function renderPick() {
+  const mix = OP.mode === 'mix';
+  $('picks').className = 'picks' + (mix ? ' mix' : '');
+  $('picks').innerHTML = DN.map((d, i) => {
+    const on = mix ? OP.mix[i] > 0 : OP.d === i;
+    const body = eggCut(d.b / 60) + '<b>' + d.n.replace(' ', ' <br>') + '</b><span>' + mmss(secs(i)) + '</span>';
+    return mix
+      ? '<div class="pk' + (on ? ' on' : '') + '">' + body + '<div class="stp"><button type="button" data-i="' + i + '" data-a="-1" aria-label="' + d.n + ' 하나 빼기"' + (OP.mix[i] ? '' : ' disabled') + '>−</button><i>' + OP.mix[i] + '</i><button type="button" data-i="' + i + '" data-a="1" aria-label="' + d.n + ' 하나 더"' + (OP.mix[i] > 11 ? ' disabled' : '') + '>+</button></div></div>'
+      : '<button type="button" class="pk' + (on ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + on + '" aria-label="' + d.n + ', ' + kor(secs(i)) + '">' + body + '</button>';
+  }).join('');
+  setChips('cMode', OP.mode); setChips('cM', OP.m); setChips('cT', OP.t); setChips('cS', OP.s); setChips('cN', OP.many ? '1' : ''); setChips('cO', OP.m === 'cold' ? 'out' : OP.ord);
+  $('fT').classList.toggle('hide', OP.m === 'cold'); $('fO').classList.toggle('hide', !mix || OP.m === 'cold'); $('cN').classList.toggle('hide', OP.m !== 'boil');
+  const d = DN[OP.d]; $('desc').innerHTML = mix ? '몇 개씩 삶을지 <b>+</b> 를 눌러 정하세요. 익힘이 달라도 냄비 하나로 끝나요.' : '<b>' + d.s + '</b> · ' + d.u;
+  const L = planEgg(), z = sizeOf(OP.s), ready = L.length > 0;
+  $('big').textContent = ready ? mmss(L[L.length - 1].at) : '0:00';
+  $('cond').textContent = z.k + '(' + z.o + ') · ' + (OP.m === 'cold' ? '' : (OP.t === 'fridge' ? '냉장고에서 바로' : '미리 꺼내 둔 계란') + ' · ') + MT.find(x => x[0] === OP.m)[1];
+  $('go').disabled = !ready;
+  $('go').textContent = OP.m === 'cold' ? '물이 끓기 시작했어요 · 재기' : OP.m === 'steam' ? '찜기에 넣었어요 · 재기' : '끓는 물에 넣었어요 · 재기';
+  $('how').innerHTML = OP.m === 'cold' ? '찬물에 계란을 넣고 불을 켜세요. <b>보글보글 끓기 시작하면</b> 눌러요.' : OP.m === 'steam' ? '<b>김이 충분히 오른 뒤</b> 넣고 바로 눌러요. 뚜껑은 덮어 두세요.' : '물이 <b>팔팔 끓으면</b> 국자로 살살 넣고 바로 눌러요.';
+  $('plan').innerHTML = mix && ready ? planRows(L) : '';
+  $('adjN').classList.toggle('hide', !OP.adj); $('adjT').textContent = '내 냄비 맞춤 ' + (OP.adj > 0 ? '+' : '−') + kor(Math.abs(OP.adj)) + ' 넣은 시간이에요.';
+  renderSheet();
+}
+const evText = e => e.act === 'check' ? e.tx + ' 보기' : e.tx || (e.act === 'in' ? DN[e.d].n + ' ' + e.n + '개 넣기' : e.d < 0 ? '모두 건지기' : DN[e.d].n + (e.n ? ' ' + e.n + '개' : '') + ' 건지기');
+function planRows(L) {
+  const a = L[0].act === 'in' || (OP.ord === 'in' && OP.m !== 'cold') ? firstIn() : null;
+  const head = a ? DN[a.d].n + ' ' + a.n + '개 넣기' : mixTotal() + '개 모두 넣기';
+  return [['0:00', head]].concat(L.map(e => [mmss(e.at), evText(e)])).map(r => '<li><i>' + r[0] + '</i>' + r[1] + '</li>').join('');
+}
+function initPick() {
+  $('cMode').innerHTML = chipsOf([['one', '한 가지로'], ['mix', '섞어서']]); $('cM').innerHTML = chipsOf(MT); $('cT').innerHTML = chipsOf(TP);
+  $('cS').innerHTML = SZ.map(z => '<button class="chip" type="button" data-v="' + z.k + '" title="' + z.w + '">' + z.k + '<small>' + z.o + '</small></button>').join('');
+  $('cN').innerHTML = chipsOf([['1', '6개 넘게 한꺼번에 (+1분)']]); $('cO').innerHTML = chipsOf([['out', '같이 넣고 차례로 건지기'], ['in', '차례로 넣고 같이 건지기']]);
+  const go = f => v => { f(v); saveOp(); renderPick(); };
+  onChip('cMode', go(v => { OP.mode = v; })); onChip('cM', go(v => { OP.m = v; })); onChip('cT', go(v => { OP.t = v; })); onChip('cS', go(v => { OP.s = v; }));
+  onChip('cN', go(() => { OP.many = !OP.many; })); onChip('cO', go(v => { OP.ord = v; }));
+  $('picks').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+    if (b.dataset.a) { OP.mix[i] = clamp(OP.mix[i] + +b.dataset.a, 0, 12); saveOp(); renderPick(); const f = $('picks').querySelector('[data-i="' + i + '"][data-a="' + b.dataset.a + '"]'); if (f) f.focus({ preventScroll: true }); }
+    else { OP.d = i; saveOp(); renderPick(); const f = $('picks').querySelector('[data-i="' + i + '"]'); if (f) f.focus({ preventScroll: true }); }
+  });
+  $('adjX').addEventListener('click', () => { OP.adj = 0; saveOp(); renderPick(); toast('처음 시간으로 되돌렸어요.'); });
+}
+
+/* ════════════════════════════════════════════════════════════
+   알람 소리 — 재기 시작할 때 오디오 시계에 미리 예약한다(가려진 탭은 자바스크립트 박자가 1분에 한 번까지 느려진다)
+   ════════════════════════════════════════════════════════════ */
+const SND = { ctx: null, nodes: [], at: {} };
+function audioOn() {
+  try { if (!SND.ctx) SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (SND.ctx.state !== 'running') SND.ctx.resume(); } catch (e) { SND.ctx = null; }
+  return SND.ctx;
+}
+function tone(at, f, len, v) {
+  const c = SND.ctx, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(v, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+  o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + len + .05); SND.nodes.push(o);
+}
+/* 띠딩띠딩 — 1분 동안 되풀이하다가 「건졌어요」를 누르면 멈춘다 */
+function ringAt(at, reps) { for (let r = 0; r < reps; r++) [[0, 880], [.16, 1175], [.32, 1568]].forEach(([d, f]) => tone(at + r * 1.5 + d, f, .34, .5)); }
+function hush() { SND.nodes.forEach(o => { try { o.stop(); } catch (e) { /* 이미 끝남 */ } }); SND.nodes = []; SND.at = {}; }
+/* L: [{ id, wait(초), pre, reps }] */
+function schedule(L) {
+  hush(); if (!OP.snd || !SND.ctx) return; const t = SND.ctx.currentTime;
+  L.forEach(x => { if (x.wait < 0) return; ringAt(t + x.wait + .05, x.reps || 40); SND.at[x.id] = t + x.wait; if (x.pre && x.wait > 75) [0, .25].forEach(d => tone(t + x.wait - 60 + d, 660, .3, .22)); });
+}
+const rangAlready = id => !!SND.ctx && SND.ctx.state === 'running' && SND.at[id] !== undefined && SND.ctx.currentTime >= SND.at[id] - 1;
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* 진동이 없는 기기 */ } };
+
+/* ════════════════════════════════════════════════════════════
+   타이머 — 시작한 시각(t0)만 적어 두고 늘 「지금 − t0」으로 그린다. 1초씩 빼지 않으므로 밀리지 않고,
+   새로 고치거나 화면이 꺼졌다 켜져도 그대로 이어진다(계란은 그동안에도 익는다 → 일시 정지는 두지 않는다)
+   ev: 할 일 목록 · ack: 사용자가 「했어요」를 누른 개수 · cool: 찬물에 담근 시각
+   ════════════════════════════════════════════════════════════ */
+const CLK = { skew: 0 };
+const nowMs = () => Date.now() + CLK.skew;
+let TM = null, wlock = null, fired = 0, worker = null, askStop = 0;
+const COOL = 300;
+const elapsed = () => (nowMs() - TM.t0) / 1000;
+const saveTm = () => store('run', TM);
+
+function startTimer(kind, ev, o, name, ic) {
+  audioOn();
+  TM = { kind, ev, ack: 0, t0: nowMs(), cool: 0, op: o || null, name: name || '', ic: ic || '' };
+  fired = 0; saveTm(); reSchedule(); lockScreen(); beat(true); DONE.hide(); renderRun(true); toTop();
+}
+function toTop() { const r = $('eggCard').getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .4) window.scrollTo({ top: r.top + scrollY - 8, behavior: 'smooth' }); }
+function reSchedule() {
+  if (!TM) { hush(); return; }
+  if (TM.cool) { schedule([{ id: 'cool', wait: COOL - (nowMs() - TM.cool) / 1000, reps: 2 }]); return; }
+  const t = elapsed(); schedule(TM.ev.map((e, i) => ({ id: 'e' + i, wait: e.at - t, pre: e.act === 'out' })).filter(x => x.wait >= 0));
+}
+/* 화면이 꺼지면 소리가 안 날 수 있어 켜 둔다 — 안 되는 기기에서는 안내 글만 */
+async function lockScreen() { try { if (navigator.wakeLock && TM && !document.hidden) { wlock = await navigator.wakeLock.request('screen'); $('wk').textContent = '화면이 꺼지지 않게 해 두었어요.'; return; } } catch (e) { /* 아래 안내 */ } $('wk').textContent = '화면을 켜 두세요. 꺼지면 소리가 안 날 수 있어요.'; }
+function freeScreen() { try { if (wlock) wlock.release(); } catch (e) { /* 무시 */ } wlock = null; }
+function beat(on) {
+  if (!on) { if (worker) { worker.terminate ? worker.terminate() : clearInterval(worker.t); worker = null; } return; }
+  if (worker) return;
+  try { worker = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'], { type: 'text/javascript' }))); worker.onmessage = () => tick(); worker.onerror = () => { worker = { t: setInterval(tick, 250) }; }; }
+  catch (e) { worker = { t: setInterval(tick, 250) }; }
+}
+function stopTimer() { TM = null; saveTm(); hush(); buzz(0); freeScreen(); beat(false); document.title = TITLE0; renderRun(true); }
+
+/* 「했어요」 — 울린 것 하나를 끝낸다 */
+function ackOne(all) {
+  if (!TM) return; TM.ack = all ? TM.ev.length : TM.ack + 1; buzz(0);
+  if (TM.ack >= TM.ev.length) {
+    if (TM.kind !== 'egg') { const n = TM.name.replace(/ (찌|삶)는 중$/, ''); stopTimer(); toast(n + ' 다 됐어요. 뜨거우니 조심하세요.', 3600); return; }
+    TM.cool = nowMs(); fired = 0;
+    DONE.show('🥚 잘 삶았어요', '껍질은 이렇게 까면 덜 뜯겨요.', ['찬물이나 얼음물에 <b>5분</b> 담가 두세요. 더 익는 것도 막아 줘요.', '<b>둥근 쪽</b>을 톡톡 두드려 금을 내고 거기서부터 까요. 그쪽에 공기주머니가 있어요.', '물속에서 까거나 흐르는 물을 대면 껍질 조각이 잘 떨어져요.'], true);
+  }
+  saveTm(); reSchedule(); renderRun(true);
+}
+function shift(d) {
+  const t = elapsed(); let n = 0;
+  TM.ev.forEach(e => { if (e.at > t) { e.at = Math.max(Math.ceil(t) + 5, e.at + d); n++; } });
+  if (!n) { TM.ev.push({ at: Math.round(t + d), act: 'out', d: TM.kind === 'egg' ? -1 : 0, n: 0, tx: TM.kind === 'egg' ? '건지기' : '꺼내기' }); TM.ack = TM.ev.length - 1; buzz(0); }
+  saveTm(); reSchedule(); renderRun(true); toast(d > 0 ? kor(d) + ' 더 익혀요.' : kor(-d) + ' 일찍 끝내요.');
+}
+function stateOf() {
+  const t = elapsed(), due = TM.ev.filter(e => e.at <= t).length;
+  return { t, due, wait: due > TM.ack, cur: TM.ev[TM.ack], next: TM.ev[Math.max(due, TM.ack)] };
+}
+function tick() {
+  if (!TM) return;
+  if (TM.cool) {
+    const left = COOL - (nowMs() - TM.cool) / 1000;
+    if (left <= 0 && !fired) { fired = 1; if (!rangAlready('cool') && left > -5) { audioOn(); if (OP.snd && SND.ctx) ringAt(SND.ctx.currentTime, 2); } buzz([200, 100, 200]); }
+    renderRun(); return;
+  }
+  const s = stateOf();
+  if (s.due > fired) {
+    const i = s.due - 1; fired = s.due;
+    if (!rangAlready('e' + i) && OP.snd && audioOn()) ringAt(SND.ctx.currentTime, 40);
+    buzz([500, 200, 500, 200, 500, 200, 900]); renderRun(true); return;
+  }
+  renderRun();
+}
+let runKey = '';
+function renderRun(force) {
+  const on = !!TM; $('setup').classList.toggle('hide', on); $('run').classList.toggle('hide', !on); $('eggCard').classList.toggle('running', on);
+  if (!on) { runKey = ''; renderPick(); return; }
+  if (TM.cool) {
+    const left = COOL - (nowMs() - TM.cool) / 1000;
+    if (force || runKey !== 'cool') {
+      runKey = 'cool';
+      $('rTop').innerHTML = '<div class="bowl" aria-hidden="true">🧊</div>'; $('rNow').textContent = '찬물에 담가 두세요'; $('rEv').innerHTML = '';
+      $('rBtn').innerHTML = '<button class="btn pri big1" type="button" data-b="end">처음으로</button>';
+      $('rFb').classList.remove('hide'); $('alarm').classList.add('hide');
+    }
+    $('clk').textContent = left > 0 ? mmss(Math.ceil(left)) : '0:00'; $('rSub').textContent = left > 0 ? '5분이면 껍질이 잘 떨어져요' : '이제 까도 좋아요';
+    document.title = (left > 0 ? mmss(Math.ceil(left)) : '다 식음') + ' · 찬물'; return;
+  }
+  const s = stateOf(), egg = TM.kind === 'egg', key = [TM.t0, TM.ack, s.due, TM.ev.map(e => e.at).join()].join('|');
+  if (force || key !== runKey) {
+    runKey = key; $('rFb').classList.add('hide'); $('alarm').classList.toggle('hide', !s.wait);
+    if (s.wait) {
+      const e = s.cur, chk = e.act === 'check', last = TM.ack === TM.ev.length - 1;
+      $('alT').textContent = e.act === 'in' ? DN[e.d].n + ' ' + e.n + '개를 넣으세요!' : chk ? e.tx + ' 보세요!' : evText(e).replace(/기$/, '세요!');
+      $('alB').innerHTML = chk ? '<button class="btn pri" type="button" data-b="all">다 익었어요</button><button class="btn" type="button" data-b="ack">더 익힐래요</button>'
+        : '<button class="btn pri" type="button" data-b="ack">' + (e.act === 'in' ? '넣었어요' : egg ? '건졌어요' : last ? '꺼냈어요' : '했어요') + '</button>' + (last ? '<button class="btn" type="button" data-b="more">30초 더</button>' : '');
+    }
+    $('rEv').innerHTML = TM.ev.length > 1 ? TM.ev.map((e, i) => '<li class="' + (i < TM.ack ? 'ok' : i < s.due ? 'now' : '') + '"><i>' + mmss(e.at) + '</i>' + evText(e) + (i < TM.ack ? ' ✓' : '') + '</li>').join('') : '';
+    $('rBtn').innerHTML = (s.wait ? '' : '<button class="btn" type="button" data-b="-30">−30초</button><button class="btn" type="button" data-b="30">+30초</button>') + '<button class="btn" type="button" data-b="stop">그만하기</button>'; askStop = 0;
+    if (!egg) $('rTop').innerHTML = '<div class="bowl" aria-hidden="true">' + TM.ic + '</div>';
+  }
+  const tgt = s.next || s.cur, left = tgt ? tgt.at - s.t : 0, over = s.wait ? s.t - s.cur.at : 0;
+  $('clk').textContent = s.wait && s.due >= TM.ev.length ? '+' + mmss(Math.floor(over)) : mmss(Math.ceil(Math.max(0, left)));
+  $('rSub').textContent = s.wait && s.due >= TM.ev.length ? '지났어요. 아직 익는 중이에요' : tgt ? evText(tgt) + '까지' : '';
+  if (egg) {
+    const p = doneness(oldest(s), TM.op), q = Math.round(p * 5);
+    if (force || $('rTop').dataset.q !== String(q)) { $('rTop').dataset.q = q; $('rTop').innerHTML = '<div class="bub"><i></i><i></i><i></i><i></i><i></i></div>' + eggCut(p, 'liv'); }
+    $('rNow').textContent = '지금 건지면 · ' + stageName(p);
+  } else $('rNow').textContent = TM.name;
+  document.title = $('clk').textContent + ' · ' + (s.wait ? $('alT').textContent : egg ? '계란 삶는 중' : TM.name);
+}
+/* 냄비에 가장 오래 있던 계란 기준 — 차례로 넣을 때도 맨 먼저 넣은 것이 t0 에 들어간다 */
+const oldest = s => s.t;
+function stageName(p) { return p < 3.5 ? '아직 거의 날계란' : p < 5.6 ? '흰자가 덜 굳었어요' : p < 6.5 ? DN[0].n : p < 7.5 ? DN[1].n : p < 9 ? DN[2].n : p < 11 ? DN[3].n : p < 14 ? DN[4].n : '너무 익고 있어요'; }
+
+function feedback(v) {
+  $('rFb').classList.add('hide');
+  if (!v) { toast('좋아요. 다음에도 이 시간으로 잴게요.'); return; }
+  OP.adj = clamp(OP.adj + v, -90, 180); saveOp();
+  toast('다음부터 ' + (v > 0 ? '30초 길게' : '30초 짧게') + ' 잴게요.', 3400);
+}
+function initTimer() {
+  $('go').addEventListener('click', () => { const L = planEgg(); if (L.length) startTimer('egg', L, { m: OP.m, t: OP.t, s: OP.s, many: OP.many, adj: OP.adj }); });
+  $('run').addEventListener('click', e => {
+    const b = e.target.closest('[data-b]'); if (!b || !TM) return; const v = b.dataset.b;
+    if (v === 'ack') ackOne(); else if (v === 'all') ackOne(true); else if (v === 'more') shift(30); else if (v === 'end') { stopTimer(); }
+    else if (v === 'stop') { if (askStop && nowMs() - askStop < 4000) stopTimer(); else { askStop = nowMs(); b.textContent = '정말 그만할까요?'; } }
+    else shift(+v);
+  });
+  $('fbs').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) feedback(+b.dataset.f); });
+  const sndUi = () => { $('sndT').textContent = OP.snd ? '🔔 소리 켜짐' : '🔕 소리 꺼짐'; $('sndT').setAttribute('aria-pressed', OP.snd); };
+  $('sndT').addEventListener('click', () => { OP.snd = !OP.snd; saveOp(); sndUi(); if (OP.snd) audioOn(); reSchedule(); });
+  $('sndP').addEventListener('click', () => { if (audioOn()) { ringAt(SND.ctx.currentTime + .05, 1); buzz(200); } toast('이 소리로 알려 드려요. 작으면 기기 음량을 올려 주세요.', 3200); });
+  sndUi();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && TM) { lockScreen(); if (SND.ctx) audioOn(); tick(); } });
+  /* 새로 고친 뒤에는 화면을 한 번 눌러야 소리가 다시 켜진다(브라우저 규칙) */
+  document.addEventListener('pointerdown', () => { if (TM && !SND.ctx) { audioOn(); reSchedule(); if (!TM.cool && stateOf().wait && OP.snd && SND.ctx) ringAt(SND.ctx.currentTime, 20); } }, true);
+  const r = store('run');
+  if (r && r.t0 && Array.isArray(r.ev) && r.ev.length && nowMs() - (r.cool || r.t0) < (r.cool ? 15 * 60e3 : (r.ev[r.ev.length - 1].at + 1800) * 1000)) { TM = r; fired = r.cool ? 0 : stateOf().due; beat(true); lockScreen(); renderRun(true); toast('재던 타이머를 이어서 보여 드려요.' + (OP.snd ? ' 화면을 한 번 누르면 소리도 켜져요.' : ''), 4200); }
+  else renderRun(true);
+}
+
+/* ════════════════════════════════════════════════════════════
+   다른 재료 — 짧은 쪽 시간에 한 번 찔러 보고, 긴 쪽 시간에 꺼낸다
+   ════════════════════════════════════════════════════════════ */
+const OT = [
+  { n: '메추리알', ic: '🥚', a: 5, b: 0, w: '끓는 물', s: '노른자까지 다 익어요' },
+  { n: '작은 고구마', ic: '🍠', a: 20, b: 25, w: '찜기', s: '한 개 100g 안팎' },
+  { n: '중간 고구마', ic: '🍠', a: 30, b: 35, w: '찜기', s: '한 개 200g 안팎' },
+  { n: '굵은 고구마', ic: '🍠', a: 45, b: 50, w: '찜기', s: '반으로 자르면 더 빨라요' },
+  { n: '작은 감자', ic: '🥔', a: 15, b: 20, w: '끓는 물', s: '한 개 100g 안팎' },
+  { n: '중간 감자', ic: '🥔', a: 20, b: 25, w: '끓는 물', s: '껍질째 통으로' },
+  { n: '옥수수', ic: '🌽', a: 20, b: 30, rest: 10, w: '찜기', s: '불을 끄고 10분 뜸 들이기' }
+];
+function otPlan(x) {
+  const e = [];
+  if (!x.b) return [{ at: x.a * 60, act: 'out', d: 0, n: 0, tx: x.n + ' 건지기' }];
+  e.push({ at: x.a * 60, act: 'check', d: 0, n: 0, tx: x.rest ? '한 알 떼어 먹어' : '젓가락으로 찔러' });
+  if (x.rest) e.push({ at: x.b * 60, act: 'off', d: 0, n: 0, tx: '불 끄고 뜸 들이기' }, { at: (x.b + x.rest) * 60, act: 'out', d: 0, n: 0, tx: x.n + ' 꺼내기' });
+  else e.push({ at: x.b * 60, act: 'out', d: 0, n: 0, tx: x.n + ' 꺼내기' });
+  return e;
+}
+const evLabel = x => (x.b ? x.a + '~' + x.b + '분' : x.a + '분') + (x.rest ? ' + 뜸 ' + x.rest + '분' : '');
+let otAsk = -1;
+function initOther() {
+  $('ot').innerHTML = OT.map((x, i) => '<li><span class="oi" aria-hidden="true">' + x.ic + '</span><div><b>' + x.n + '</b><small>' + x.w + ' · ' + x.s + '</small></div><em>' + evLabel(x) + '</em><button class="mini" type="button" data-i="' + i + '" aria-label="' + x.n + ' ' + evLabel(x) + ' 재기">재기</button></li>').join('');
+  $('ot').addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, x = OT[i];
+    if (TM && otAsk !== i) { otAsk = i; toast('지금 재던 것을 멈추고 바꾸려면 한 번 더 누르세요.', 3600); setTimeout(() => { otAsk = -1; }, 4000); return; }
+    otAsk = -1; startTimer('other', otPlan(x), null, x.n + ' ' + (x.w === '찜기' ? '찌는 중' : '삶는 중'), x.ic);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   시간표 — 화면 표 + A4 한 장(캔버스 하나를 화면·PNG·PDF 가 같이 쓴다). 단위는 mm(210×297)
+   ════════════════════════════════════════════════════════════ */
+const PF = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif', INKC = '#2b2016';
+function renderSheet() {
+  $('tbT').textContent = MT.find(x => x[0] === OP.m)[1] + (OP.m === 'cold' ? '' : ' · ' + TP.find(x => x[0] === OP.t)[1]);
+  $('tbF').textContent = FROM[OP.m] + ' 재요.' + (OP.adj ? ' 내 냄비 맞춤 ' + (OP.adj > 0 ? '+' : '−') + kor(Math.abs(OP.adj)) + ' 포함.' : '');
+  $('tb').innerHTML = '<thead><tr><th>크기</th>' + DN.map(d => '<th>' + d.n.replace(' ', '<br>') + '</th>').join('') + '</tr></thead><tbody>' +
+    SZ.slice().reverse().map(z => '<tr><th>' + z.k + '<small>' + z.o + '</small></th>' + DN.map((d, i) => '<td><button type="button" data-s="' + z.k + '" data-d="' + i + '"' + (z.k === OP.s && OP.mode === 'one' && i === OP.d ? ' class="on"' : '') + ' aria-label="' + z.k + ' ' + d.n + ' ' + kor(secs(i, Object.assign({}, OP, { s: z.k }))) + '">' + mmss(secs(i, Object.assign({}, OP, { s: z.k }))) + '</button></td>').join('') + '</tr>').join('') + '</tbody>';
+  pDraw($('pCv'), sheet, 900);
+}
+function pT(c, s, x, y, z, w, f, a) { c.font = w + ' ' + z + 'px ' + PF; c.fillStyle = f || INKC; c.textAlign = a || 'left'; c.textBaseline = 'middle'; c.fillText(s, x, y); }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function pDraw(cv, f, W) { cv.width = W; cv.height = Math.round(W * 297 / 210); const c = cv.getContext('2d'); c.scale(W / 210, W / 210); c.fillStyle = '#fff'; c.fillRect(0, 0, 210, 297); f(c); return cv; }
+/* 냉장고에 붙이는 한 장 — 위: 고른 조건의 다섯 익힘, 아래: 네 가지 방법의 크기별 표 */
+function sheet(c) {
+  const z = sizeOf(OP.s), base = Object.assign({}, OP, { many: false });
+  pT(c, '계란 삶는 시간표', 105, 21, 11, 800, INKC, 'center');
+  pT(c, z.k + '(' + z.o + ', ' + z.w + ') · ' + (OP.m === 'cold' ? '' : TP.find(x => x[0] === OP.t)[1] + ' · ') + FROM[OP.m], 105, 31, 4.3, 700, '#7a4a12', 'center');
+  rr(c, 12, 38, 186, 82, 5); c.fillStyle = '#fff6e2'; c.fill(); c.strokeStyle = '#eccf96'; c.lineWidth = .4; c.stroke();
+  DN.forEach((d, i) => {
+    const x = 30.6 + i * 37.2; eggDraw(c, x - 16.3, 43, 41, d.b / 60);
+    pT(c, mmss(secs(i, base)), x, 92, 9.5, 800, '#b3400a', 'center'); pT(c, d.n, x, 101, 4.4, 800, INKC, 'center');
+    const p = d.u.split(', '); p.forEach((t, k) => pT(c, t, x, 107.4 + k * 5, 3.2, 600, '#6b5a48', 'center'));
+  });
+  const T = [['끓는 물에 넣기 · 냉장고에서 바로', '넣은 순간부터', { m: 'boil', t: 'fridge' }], ['끓는 물에 넣기 · 미리 꺼내 둠', '넣은 순간부터', { m: 'boil', t: 'room' }], ['찬물부터 삶기', '끓기 시작한 때부터', { m: 'cold', t: 'fridge' }], ['찜기에 찌기 · 냉장고에서 바로', '김 오른 뒤 넣고부터', { m: 'steam', t: 'fridge' }]];
+  T.forEach((q, n) => {
+    const X = 12 + n % 2 * 95, Y = 128 + Math.floor(n / 2) * 66, o = Object.assign({}, base, q[2]);
+    rr(c, X, Y, 91, 9, 2); c.fillStyle = '#8a4206'; c.fill(); pT(c, q[0], X + 3, Y + 4.7, 4, 800, '#fff'); pT(c, q[1], X + 88, Y + 4.7, 2.9, 700, '#ffe3b0', 'right');
+    DN.forEach((d, i) => { const h = d.n.split(' '); pT(c, h[0], X + 24.5 + i * 14.6, Y + 13.2, 3, 700, '#6b5a48', 'center'); pT(c, h[1], X + 24.5 + i * 14.6, Y + 17, 3, 700, '#6b5a48', 'center'); });
+    SZ.slice().reverse().forEach((s, r) => {
+      const y = Y + 20 + r * 8; if (r % 2 === 0) { c.fillStyle = '#fdf6e8'; c.fillRect(X, y, 91, 8); }
+      if (s.k === OP.s) { rr(c, X + .3, y + .3, 90.4, 7.4, 1.4); c.strokeStyle = '#d9730d'; c.lineWidth = .5; c.stroke(); }
+      pT(c, s.k, X + 2.5, y + 4.2, 4, 800); pT(c, s.o, X + 11, y + 4.3, 2.8, 600, '#6b5a48');
+      DN.forEach((d, i) => pT(c, mmss(secs(i, Object.assign({}, o, { s: s.k }))), X + 24.5 + i * 14.6, y + 4.2, 4.4, 700, INKC, 'center'));
+    });
+  });
+  const tips = ['건지면 바로 찬물에 5분. 그대로 두면 속은 계속 익어요.', '6개 넘게 한꺼번에 넣으면 1분쯤 더, 처음 한 개는 잘라 보고 내 냄비에 맞추세요.', '아기·임신부·어르신은 속까지 단단하게 익혀 드세요.'];
+  tips.forEach((t, i) => { c.beginPath(); c.arc(15, 266 + i * 7, 1, 0, 7); c.fillStyle = '#d9730d'; c.fill(); pT(c, t, 19, 266 + i * 7, 3.9, 600); });
+  if (OP.adj) pT(c, '내 냄비 맞춤 ' + (OP.adj > 0 ? '+' : '−') + kor(Math.abs(OP.adj)) + ' 포함', 198, 287, 3, 600, '#6b5a48', 'right');
+}
+async function pdfOf(L) {
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0; const n = L.length, W = 1984;   /* 240dpi */
+  const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (i, ...d) => { off[i] = len; put(i + ' 0 obj\n'); d.forEach(put); put('\nendobj\n'); };
+  put('%PDF-1.4\n%'); put(new Uint8Array([226, 227, 207, 211, 10]));
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, '<</Type/Pages/Count ' + n + '/Kids[' + L.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + ']>>');
+  const s = 'q 595.28 0 0 841.89 0 0 cm /I Do Q', cv = document.createElement('canvas');
+  for (let i = 0; i < n; i++) {
+    pDraw(cv, L[i], W); const j = new Uint8Array(await (await canvasBlob(cv, 'image/jpeg', .92)).arrayBuffer()), b = 3 + i * 3;
+    obj(b, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ' + (b + 1) + ' 0 R>>>>/Contents ' + (b + 2) + ' 0 R>>');
+    obj(b + 1, '<</Type/XObject/Subtype/Image/Width ' + cv.width + '/Height ' + cv.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + j.length + '>>stream\n', j, '\nendstream');
+    obj(b + 2, '<</Length ' + s.length + '>>stream\n' + s + '\nendstream');
+  }
+  const x = len, m = 3 + n * 3; put('xref\n0 ' + m + '\n0000000000 65535 f \n'); for (let i = 1; i < m; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+  put('trailer\n<</Size ' + m + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF\n'); return new Blob(parts, { type: 'application/pdf' });
+}
+function initSheet() {
+  $('tb').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; if (TM) { toast('지금은 재는 중이에요. 끝난 뒤에 바꿔 주세요.'); return; } OP.s = b.dataset.s; OP.d = +b.dataset.d; OP.mode = 'one'; saveOp(); renderPick(); toast(OP.s + ' · ' + DN[OP.d].n + ' ' + kor(secs(OP.d)) + '로 맞췄어요.'); });
+  const save = (id, f) => $(id).addEventListener('click', async () => { const x = $(id); x.disabled = true; try { await f(); } catch (q) { toast('저장하지 못했어요. 다시 눌러 주세요.', 3600); (window.__errs = window.__errs || []).push(String(q)); } x.disabled = false; });
+  save('btnPdf', async () => { download(await pdfOf([sheet]), 'egg_timer_chart.pdf'); DONE.show('✅ 저장 완료', 'A4 한 장짜리 시간표를 저장했어요.', ['인쇄 창에서 용지는 <b>A4</b>, 방향은 <b>세로</b>를 고르세요.', '냉장고나 가스레인지 옆에 붙여 두면 편해요.']); });
+  save('btnPng', async () => { download(await canvasBlob(pDraw(document.createElement('canvas'), sheet, 2480)), 'egg_timer_chart.png'); DONE.show('✅ 저장 완료', '시간표를 그림으로 저장했어요.', ['휴대폰 사진첩에 두고 꺼내 보세요.']); });
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저 (네이버·카카오톡 앱 안에서 열었을 때)
+
+   앱 안 화면은 OS 가 주는 WebView 인데 내려받기 기능이 없다. blob: 주소를 넘기면
+   아무 일도 일어나지 않고 끝난다(카카오 공식 안내: a[download] 는 안드로이드만,
+   iOS 는 data: 주소 방식). 서버가 없는 도구라 응답 헤더로 내려줄 수도 없다.
+     ① 저장은 blob: 대신 data: 주소로 시도한다
+     ② 시작하기 전에 창을 띄워 브라우저를 옮기게 한다 — 다 쓰고 나서 옮기면
+        내용을 다시 써야 한다(내용은 그 탭에만 보관)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA),
+  line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA),
+  android: /Android/i.test(UA)
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));   /* 안드로이드 WebView 표시 */
+
+/* 다른 브라우저로 넘기기. 앱마다 길이 달라 순서대로 고른다 */
+function externalUrl() {
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  /* 안드로이드는 크롬을 직접 연다. 크롬이 없으면 fallback 주소로 되돌아온다 */
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';          /* 아이폰은 사파리를 강제로 열 수 없다 */
+}
+function copyAddr(guide) {
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.', 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; }
+  } catch (e) { /* 아래로 */ }
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.', 4200); }
+  t.remove();
+}
+/* 앱 안에서는 blob: 이 통하지 않아 data: 주소로 바꿔 넘긴다.
+   data: 는 문자열이라 너무 크면 앱이 통째로 거부한다 — 상한을 둔다 */
+function downloadInApp(blob, name) {
+  const how = () => '위쪽 「' + $('iaGo').textContent + '」를 눌러 주세요.';
+  if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. ' + how(), 5600); return; }
+  const go = href => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fr = new FileReader();
+  fr.onload = () => { try { go(fr.result); } catch (e) { /* 안내로 넘어간다 */ } };
+  fr.onerror = () => toast('앱 안에서는 저장이 막혀 있습니다. ' + how(), 5200);
+  fr.readAsDataURL(blob);
+}
+/* 앱 안에서 열렸으면 작성을 막고 창을 띄운다.
+   띠만 띄워 두면 다 채운 뒤에야 저장이 안 되는 걸 알게 되는데,
+   입력은 그 탭에만 있어서 브라우저를 옮기는 순간 처음부터 다시 써야 한다 */
+function initInApp() {
+  if (!IA.on) return;
+  const app = IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+  const copyOnly = IA.ios && !IA.kakao && !IA.line;   /* 아이폰은 사파리를 강제로 열 수 없다 */
+  /* 카카오·라인은 앱의 자체 통로(kakaotalk:// · openExternalBrowser)로 기본 브라우저가 열린다.
+     크롬을 콕 집어 여는 것은 안드로이드 intent:// 뿐이라 단추 문구와 순서를 나눈다 */
+  const chromeIntent = IA.android && !IA.kakao && !IA.line;
+
+  document.body.classList.add('inapp');
+  $('iaMsg').textContent = app + ' 안에서는 시간표 저장이 안 될 수 있어요.';
+  $('doneInapp').classList.remove('hide');
+
+  $('iaDesc').innerHTML = '<b>' + app + '</b> 안에서 열렸습니다. 타이머는 그대로 되지만, ' +
+    '<b>PDF·그림 저장은 되지 않을 수 있습니다.</b>';
+  const steps = copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.',
+       '오른쪽 아래 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : chromeIntent
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.',
+         '크롬이 없으면 오른쪽 위 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.',
+         '열리지 않으면 ' + (IA.ios ? '화면의' : '오른쪽 위') + ' <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  $('iaSteps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  const label = copyOnly ? '주소 복사' : chromeIntent ? '크롬에서 열기' : '다른 브라우저로 열기';
+  $('iaGo').textContent = label;
+  $('iaGo2').textContent = label;
+  $('doneGo').textContent = label;
+  $('iaSub').textContent = copyOnly
+    ? '사파리에 붙여 넣거나, 오른쪽 아래 메뉴에서 「다른 브라우저로 열기」를 누르세요.'
+    : '타이머는 그대로 돼요. PDF나 그림을 저장하려면 브라우저를 옮겨 주세요.';
+
+  /* 윗머리 띠를 ✕ 로 닫았으면 새로 고쳐도 띠는 다시 띄우지 않는다 */
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('egg_timer.iahide') === '1'; } catch (e) { /* 무시 */ }
+  if (hidden) document.body.classList.remove('inapp');
+  /* 타이머는 앱 안에서도 된다 — 막는 창은 띄우지 않고, 저장은 data: 주소로 돌려 받는다(downloadInApp) */
+}
+/* 창이 떠 있는 동안에는 뒤쪽 입력칸을 아예 만지지 못하게 한다 */
+function lockInApp(on) {
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  if (!on) $('iaModal').blur();
+}
+/* 아이폰에서 주소를 복사했으면 창 안에서 바로 알려 준다 — 토스트는 창 위에 잠깐 떴다 사라진다 */
+function iaCopied() {
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li>' +
+    '<li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li>' +
+    '<li>또는 이 화면 오른쪽 아래 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* ════════════════════════════════════════════════════════════
+   광고 (카카오 애드핏) — 자리는 여기 한 곳에서만 만든다
+   · 한 화면 3곳 (애드핏 운영정책: 한 페이지 4개 초과 게재 금지 · 본문 320×100 은 두지 않는다)
+     모바일 ① 맨 위 320×50 ② 저장 완료 카드 300×250 ③ 하단 오버형 320×50
+     PC     ① 맨 위 320×50 ② 옆 칸 맨 위(다른 재료 위) 320×50 ③ 저장 완료 카드 300×250
+   · ins 는 자리마다 미리 만들어 두고 ba.min.js 는 맨 끝에 한 번만 부른다 —
+     애드핏 로더는 자기가 뜰 때 있는 ins 만 읽어서, 뒤늦게 넣은 ins 는 빈 채로 남는다
+   · 타이머·시간표·다른 재료 카드가 화면에 있는 동안, 앱 안 안내 창을 띄운 동안에는 오버형을 내려 둔다
+     (핵심 행동 중 광고 노출 금지 · 단추 옆 오클릭 방지)
+   · 저장 완료 광고는 창으로 덮지 않고 본문에 카드로 펼친다(「콘텐츠를 덮거나 가리는 영역에 광고 배치 금지」)
+   · 앱 안에서 막는 창이 떠 있으면 오버형을 올리지 않는다
+   ※ 단위 ID 는 애드핏에서 크기별로 따로 발급받아 아래 units 에만 적으면 된다.
+     DAN-XXXX… 로 남아 있는 자리는 점선 자리표시자만 그리고 요청은 보내지 않는다.
+     같은 ID 를 한 화면에 함께 뜨는 두 자리에 쓰면 두 번 노출되어 정책 위반이다. */
+const AD = {
+  /* 애드핏 배너 크기는 160×600 · 250×250 · 300×250 · 320×100 · 320×50 · 728×90 뿐인데,
+     이 도구는 그중 휴대폰에서도 들어가는 320×50 · 300×250 만 쓴다 */
+  units: {
+    /* 2026-12-17 NK2 가 단위 200개 한도에 차서, 사용자 결정으로 NK2 의 공통 단위(top·side_pc·done·anchor)를 여러 도구가 함께 쓴다 */
+    top:     { id: 'DAN-iqriIsImjUgXfTNf', w: 320, h: 50 },   /* 맨 위 · 모바일과 PC 크기가 같아 하나로 겸한다 */
+    side_pc: { id: 'DAN-bw9wMeKLR8jGkCwO', w: 320, h: 50 },   /* PC 옆 칸 맨 위(다른 재료 위) */
+    done:    { id: 'DAN-q3Y01x2Nm2smtG9V', w: 300, h: 250 },  /* 저장 완료 카드 */
+    anchor:  { id: 'DAN-rleDBrRRmQsRIal5', w: 320, h: 50 }    /* 모바일 하단 오버형 */
+  },
+
+  iframeOk: true,   /* iframe 안에서도 띄운다(다른 도구들과 같게). 끄려면 false */
+  popup: true,      /* 저장 완료 카드 */
+  overlay: true,    /* 하단 오버형 */
+  init() {
+    if (this.started) return;
+    this.started = true;
+    this.off = window.top !== window.self && !this.iframeOk;
+    this.pc = window.matchMedia('(min-width:980px)').matches;
+    if (this.off) { document.body.classList.add('no-ad'); return; }  /* 빈 자리가 남지 않게 접는다 */
+    this.put($('ad-top'), 'top');
+    if (this.pc) this.put($('ad-side'), 'side_pc');
+    /* 숨어 있는 자리(하단 오버형·저장 완료 카드)는 화면에 나온 다음에 부른다 —
+       안 보이는 동안 부르면 보는 사람 없이 노출만 잡히고, 애드핏도 「노출수를 인위적으로 늘리는 수단」을 금지한다 */
+    this.load();
+  },
+  /* 자리에 ins 를 만들어 둔다. 단위 ID 를 아직 안 넣었으면 점선 자리만 그리고 요청은 보내지 않는다.
+     높이는 min-height 로 — 내려온 광고가 적어 놓은 높이보다 길어도 잘리지 않게 */
+  put(box, key, preload) {
+    const u = this.units[key];
+    if (!box || !u || box.dataset.ad) return;
+    if (document.querySelectorAll('ins.kakao_ad_area').length >= 4) return;
+    box.dataset.ad = key;
+    box.style.width = u.w + 'px';
+    if (/XXXX/.test(u.id)) { box.style.height = u.h + 'px'; box.innerHTML = '<div class="ad-ph">광고 ' + u.w + ' × ' + u.h + '</div>'; return; }
+    box.style.minHeight = u.h + 'px';
+    /* 광고가 안 내려오면 빈 칸이 남는다 — 공식 콜백으로 접는다. 단위가 여럿이면 이름이 서로 달라야 한다 */
+    const fail = 'adNone_' + key;
+    window[fail] = () => {
+      box.classList.add('ad-none');
+      if (key === 'anchor') { this.closed = true; this.sync(); }
+      if (key === 'done') { const w = $('doneAd'); if (w) w.classList.add('ad-none'); }
+    };
+    const ins = document.createElement('ins');
+    ins.className = 'kakao_ad_area'; ins.style.display = 'none';
+    ins.setAttribute('data-ad-unit', u.id);
+    ins.setAttribute('data-ad-width', String(u.w));
+    ins.setAttribute('data-ad-height', String(u.h));
+    ins.setAttribute('data-ad-onfail', fail);
+    /* preload 를 켜면 애드핏이 「보이는 자리인가」 검사를 건너뛰고 0.7초마다 도는
+       preload 차례에 그려 넣는다 — 방금 펼친 자리를 바로 채우려고 쓴다 */
+    if (preload) ins.setAttribute('data-ad-preload', 'Y');
+    box.appendChild(ins);
+    this.need = true;
+  },
+  /* 숨어 있던 자리를 화면에 내놓은 뒤에 부른다. 기다리지 않게 render 도 한 번 찔러 준다 */
+  show(box, key) {
+    if (this.off || !this.started || !box || box.dataset.ad) return;
+    this.put(box, key, true);
+    this.load();
+    try {
+      const ins = box.querySelector('ins');
+      if (ins && window.adfit && typeof window.adfit.render === 'function') window.adfit.render(ins);
+    } catch (e) { /* 안 되면 0.7초 뒤 preload 차례가 채운다 */ }
+  },
+  load() {
+    if (!this.need || this.loaded) return;
+    this.loaded = true;
+    const s = document.createElement('script');
+    s.type = 'text/javascript'; s.async = true;
+    s.src = 'https://t1.kakaocdn.net/kas/static/ba.min.js';
+    document.body.appendChild(s);
+  },
+  onScreen(el) {
+    if (!el || el.classList.contains('hide')) return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  },
+  /* 하단 오버형 — 아래쪽 안내 글(잘 까는 법·보관·자주 묻는 질문)을 읽는 구간에서만 올라온다.
+     타이머·시간표·다른 재료·완료 카드 가운데 하나라도 화면에 보이면 내린다. 앱 안 안내 창이 떠 있어도 내린다 */
+  sync() {
+    if (this.off || this.pc || !this.overlay || !this.started) return;
+    const modal = document.body.classList.contains('ia-lock');
+    const ae = document.activeElement;
+    const typing = !!(ae && ae.closest && ae.closest('#main') &&
+      (/^(SELECT|TEXTAREA)$/.test(ae.tagName) || (ae.tagName === 'INPUT' && !/^(checkbox|radio|button|file|range|color)$/.test(ae.type))));
+    const working = WORK_CARDS.some(id => this.onScreen($(id)));
+    const show = !this.closed && !modal && !typing && !working && window.scrollY > 320;
+    const was = document.body.classList.contains('anch');
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    $('anchor').classList.toggle('on', show);
+    document.body.classList.toggle('anch', show);
+    /* 이미 맨 아래였으면 늘어난 여백만큼 다시 내려 마지막 줄이 바에 가리지 않게 */
+    if (show && !was && atBottom) window.scrollTo(0, document.documentElement.scrollHeight);
+    if (show) this.show($('ad-anchor'), 'anchor');
+  },
+  /* 계란을 다 건지거나 시간표를 저장하면 완료 카드를 펼치고 그쪽을 보여 준다 — 창으로 덮지 않는다 */
+  done(title, msg, steps, stay) {
+    $('doneTt').textContent = title;
+    $('doneMsg').textContent = msg;
+    $('doneSteps').innerHTML = (steps || []).map(x => '<li>' + x + '</li>').join('');
+    $('doneCard').classList.remove('hide');
+    if (this.popup && !this.off) this.show($('ad-done'), 'done');
+    clearTimeout(this.goT);
+    /* 계란을 건진 직후(stay)에는 찬물 타이머를 보고 있으므로 화면을 옮기지 않는다 — 카드는 타이머 바로 아래에 펼쳐진다 */
+    this.goT = setTimeout(() => { if (!stay) $('doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); this.sync(); }, 250);
+  },
+  hideDone() { $('doneCard').classList.add('hide'); this.sync(); }
+};
+/* 오버형을 내려 두는 카드 — 타이머·시간표·다른 재료·완료. 고르고 고치는 동안에는 광고를 올리지 않는다 */
+const WORK_CARDS = ['eggCard', 'tblCard', 'otCard', 'doneCard'];
+/* 저장 완료 카드 — DONE 으로 부른다 */
+const DONE = { show: (title, msg, steps, stay) => AD.done(title, msg, steps, stay), hide: () => AD.hideDone() };
+
+/* ════════════════════════════════════════════════════════════
+   시작
+   ════════════════════════════════════════════════════════════ */
+const TITLE0 = document.title;
+function goExternal() {
+  const u = externalUrl();
+  if (u) location.href = u; else { copyAddr(true); iaCopied(); }
+}
+function init() {
+  initInApp(); initPick(); initOther(); initSheet(); initTimer();
+  $('iaGo').addEventListener('click', goExternal);
+  $('iaGo2').addEventListener('click', goExternal);
+  $('doneGo').addEventListener('click', goExternal);
+  $('doneX').addEventListener('click', () => DONE.hide());
+  $('iaStay').addEventListener('click', () => lockInApp(false));
+  $('iaX').addEventListener('click', () => { document.body.classList.remove('inapp'); try { sessionStorage.setItem('egg_timer.iahide', '1'); } catch (e) { /* 무시 */ } });
+
+  const adSync = () => AD.sync();
+  window.addEventListener('scroll', adSync, { passive: true });
+  window.addEventListener('resize', adSync);
+  document.addEventListener('focusin', adSync);
+  document.addEventListener('focusout', () => setTimeout(adSync, 60));
+  $('anchorX').addEventListener('click', () => { AD.closed = true; AD.sync(); });
+  AD.init();
+}
+window.addEventListener('error', e => { (window.__errs = window.__errs || []).push(String(e.message)); });
+init();
+</script>
+</body>
+</html>
